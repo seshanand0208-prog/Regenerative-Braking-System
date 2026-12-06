@@ -1,0 +1,85 @@
+
+#include <Wire.h>
+#include <LiquidCrystal_I2C.h>
+
+LiquidCrystal_I2C lcd(0x27, 16, 2);
+
+// L298N motor driver
+const int IN1 = 8;
+const int IN2 = 9;
+const int ENA = 10;
+
+// Components
+const int buttonPin = 2;
+const int yellowLED = 4;
+const int buzzer = 6;
+
+void setup() {
+
+  pinMode(IN1, OUTPUT);
+  pinMode(IN2, OUTPUT);
+  pinMode(ENA, OUTPUT);
+
+  pinMode(buttonPin, INPUT_PULLUP);
+  pinMode(yellowLED, OUTPUT);
+  pinMode(buzzer, OUTPUT);
+
+  lcd.init();
+  lcd.backlight();
+
+  // Startup display
+  lcd.setCursor(0, 0);
+  lcd.print("REGENERATIVE");
+  lcd.setCursor(0, 1);
+  lcd.print("BRAKING SYSTEM");
+
+  delay(2500);
+  lcd.clear();
+
+  lcd.setCursor(0, 0);
+  lcd.print("SYSTEM READY");
+  lcd.setCursor(0, 1);
+  lcd.print("INITIALIZING...");
+  delay(1500);
+
+  lcd.clear();
+}
+
+void loop() {
+
+  if (digitalRead(buttonPin) == LOW) {
+
+    // BRAKE APPLIED
+    digitalWrite(ENA, HIGH);
+    digitalWrite(IN1, HIGH);
+    digitalWrite(IN2, HIGH);
+
+    digitalWrite(yellowLED, LOW);
+    digitalWrite(buzzer, HIGH);
+
+    lcd.setCursor(0, 0);
+    lcd.print("BRAKE APPLIED   ");
+
+    lcd.setCursor(0, 1);
+    lcd.print("BRAKING ACTIVE  ");
+
+  } 
+  else {
+
+    // MOTOR RUNNING
+    digitalWrite(IN1, HIGH);
+    digitalWrite(IN2, LOW);
+    analogWrite(ENA, 200);
+
+    digitalWrite(yellowLED, HIGH);
+    digitalWrite(buzzer, LOW);
+
+    lcd.setCursor(0, 0);
+    lcd.print("MOTOR RUNNING   ");
+
+    lcd.setCursor(0, 1);
+    lcd.print("BRAKE RELEASED  ");
+  }
+
+  delay(100);
+}
